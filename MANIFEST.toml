@@ -3,38 +3,35 @@
 # ptat-monitor
 # ============================================================
 
-schema = "adaptive-interfaces-manifest-1"
-schema_url = "https://github.com/adaptive-interfaces/.github/blob/main/schemas/adaptive-interfaces-manifest-1.md"
-# NOTE: [package], [docs], [ci], [release], [agent], [conventions] are proposed
-# extensions pending adaptive-interfaces-manifest-2.
-# See DECISIONS.md D-007.
+schema = "adaptive-interfaces-manifest-schema"
+schema_url = "https://github.com/adaptive-interfaces/adaptive-manifest-schema/blob/main/manifest-schema.toml"
 
 # === Identity ===
 
 [meta]
-purpose = "Synthetic PTAT sensor simulation engine and stable readings interface for agent task assignment."
+purpose = "Configurable PTAT monitoring service and downstream consumer of ptat-sim reference datasets."
 
 [repo]
 name = "ptat-monitor"
 org = "adaptive-interfaces"
-class = "simulation"
+class = "service"
 kind = "library"
 status = "active"
 since = "2026"
 visibility = "public"
-# WHY: Drives whether CITATION.cff and licensing matter from day one,
-# and whether CI runs on push/PR for external contributors.
-summary = "Deterministic PTAT sensor data generator with typed interface contract for use in agent evaluation and test assignment."
+summary = "Configurable PTAT monitoring service that consumes deterministic ptat-sim datasets and reports anomaly findings for agent test assignment."
 
 [layer]
-space = "domain-simulation"
-role = "interface-and-engine"
+space = "domain-monitoring"
+role = "downstream-consumer-and-monitor"
 
 # === Dependencies ===
 
 [depends]
 required = [
   "adaptive-conformance-specification",
+  "adaptive-manifest-schema",
+  "ptat-sim",
 ]
 optional = []
 
@@ -42,47 +39,43 @@ optional = []
 
 [provides]
 artifacts = [
-  "PTATReading interface contract",
-  "SensorReading dataclass",
-  "GeneratorConfig dataclass",
-  "ProcessorConfig dataclass",
+  "PTAT monitoring CLI",
+  "MonitorConfig dataclass",
   "AnomalyFinding dataclass",
   "BatchResult dataclass",
-  "generate_batch function",
-  "data_maker CLI",
+  "CSV dataset reader",
+  "PTAT anomaly processor",
+  "reference/upstream/ptat-sim data sync contract",
 ]
 
 # === Scope ===
 
 [scope]
 includes = [
-  "PTAT readings interface contract",
-  "synthetic sensor data generation for five named scenarios",
-  "anomaly detection processor",
-  "TOML-driven batch CSV generation",
+  "PTAT CSV dataset ingestion from ptat-sim reference outputs",
+  "configurable anomaly detection over PTAT reading streams",
+  "monitoring summaries for clean, drift, spike, dropout, and multi-sensor divergence cases",
+  "reference/upstream folder hashing for synced ptat-sim artifacts",
   "agent operating guide (SKILL.md)",
 ]
 
 excludes = [
+  "PTAT dataset generation",
   "live sensor integration",
   "hardware interfaces",
   "visualization or dashboard tooling",
-  "downstream test programs",
-  "analysis applications",
+  "MCP server implementation unless added by later decision",
 ]
 
-# === Package (proposed: adaptive-interfaces-manifest-2) ===
+# === Package ===
 
 [package]
-python_name = "ptat_sim"
-# WHY: Drives src/ layout, --cov= pytest target, hatch packages, _version.py path.
+python_name = "ptat_monitor"
 cli = true
-cli_entry = "ptat_sim.cli:main"
-cli_description = "Generate synthetic PTAT sensor datasets from TOML config"
-# WHY: cli=true drives [project.scripts] in pyproject.toml and scaffolds
-# cli.py, __init__.py, and __main__.py boilerplate.
+cli_entry = "ptat_monitor.cli:main"
+cli_description = "Run PTAT monitoring checks against synced ptat-sim datasets"
 
-# === Docs (proposed: adaptive-interfaces-manifest-2) ===
+# === Docs ===
 
 [docs]
 enabled = true
@@ -91,7 +84,7 @@ deploy = true
 # WHY: enabled=true drives zensical.toml, docs build step in CI.
 # deploy=true drives deploy-zensical.yml workflow for GitHub Pages.
 
-# === CI (proposed: adaptive-interfaces-manifest-2) ===
+# === CI ===
 
 [ci]
 link_check = true
@@ -99,38 +92,41 @@ dependabot = true
 actionlint = false
 # WHY: link_check=true drives links.yml workflow.
 # dependabot=true drives dependabot.yml (GitHub Actions updates only).
-# actionlint=false — org-level only, not per-repo.
+# actionlint=false org-level only, not per-repo.
 
-# === Release (proposed: adaptive-interfaces-manifest-2) ===
+# === Release ===
 
 [release]
-validate_step = "uv run ptat-monitor"
-# WHY: Repo-specific CLI invocation run in CI (E1) and release procedure (Task 2).
-# Proves the entrypoint works end-to-end with default config.
-# Convention steps (pre-commit, pyright, pytest) are always run; this is what is extra.
-changelog_sections = [
-  "Notes on versioning and releases",
-  "Release Procedure",
-  "Links",
-]
-# WHY: These sections are appended after version history in every CHANGELOG.
-# An agent scaffolding CHANGELOG.md must include them, derived from the
-# conventions source and adapted for this repo's release steps.
+validate_step = "uv run ptat-monitor --help"
+# WHY: Verifies the CLI entry point is installed and importable without mutating reference data.
 
-# === Agent (proposed: adaptive-interfaces-manifest-2) ===
+# === Agent ===
 
 [agent]
 conformance = "https://github.com/adaptive-interfaces/adaptive-conformance-specification"
 # WHY: Agents working in this repo MUST apply ACS observe-infer-conform
 # before generating any artifact. Behavioral directive, not just a dependency.
+
 skill = "SKILL.md"
 # WHY: SKILL.md is the domain operating guide.
-# Authored after interface is stable (see DECISIONS.md D-003).
+# Authored after interface is stable.
 
-# === Conventions (proposed: adaptive-interfaces-manifest-2) ===
+permissions = "read-generate"
+# WHY: Agents read files and produce artifacts. No direct writes.
+
+checkpoint = "human-review-required"
+# WHY: All agent output reviewed by a human before applying.
+
+scope = "this-repo-only"
+# WHY: Agent operates only within this repository.
+
+stop_on_ambiguity = true
+# WHY: Agent stops and reports rather than guessing when scope is unclear.
+
+# === Conventions ===
 
 [conventions]
-source = "https://github.com/structural-explainability/se-constitution"
+source = "https://github.com/adaptive-interfaces/ptat-sim"
 # WHY: Conformance source for repo scaffold and convention files.
 # An agent applies ACS against this source to determine what to copy
 # verbatim vs adapt for this repo's identity.

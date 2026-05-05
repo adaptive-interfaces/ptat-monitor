@@ -148,111 +148,24 @@ standard ACS → AO workflow.
 
 ---
 
-## D-006. Source files promoted from adaptive-sensor-testing
+## D-006. ptat-monitor consumes ptat-sim reference outputs
 
 **Status:** Accepted
 
 **Context:**
-The simulation engine and interface contract were developed in
-`adaptive-interfaces/adaptive-sensor-testing` before `ptat-sim` existed
-as a dedicated repo. Four files constitute the complete implementation:
-
-| File            | Role                                              |
-| --------------- | ------------------------------------------------- |
-| `models.py`     | Interface contract; frozen dataclasses, all types |
-| `generator.py`  | Scenario implementations against the contract     |
-| `data_maker.py` | TOML-driven CSV batch generation CLI              |
-| `processor.py`  | Anomaly detection against `ProcessorConfig`       |
+`ptat-sim` owns deterministic PTAT dataset generation.
+`ptat-monitor` is the downstream consumer that evaluates monitoring behavior
+against those generated datasets.
 
 **Decision:**
-These four files are promoted from
-`adaptive-sensor-testing/src/sensor_sim/` into `src/ptat_monitor/`
-as-is. The package name changes from `sensor_sim` to `ptat_monitor`;
-internal imports are updated accordingly. No logic changes at
-promotion time. Any changes after promotion are recorded as
-subsequent decisions.
-
-**Source:**
-`https://github.com/adaptive-interfaces/adaptive-sensor-testing`
+`ptat-monitor` stores synced `ptat-sim` outputs under
+`reference/upstream/ptat-sim/`.
+The synced folder is treated as reference input.
+Monitor-owned outputs, if any, use `data/`.
 
 **Consequences:**
 
-- `adaptive-sensor-testing` becomes a downstream consumer of `ptat-sim`
-  rather than the owner of the interface
-- Import paths in `adaptive-sensor-testing` update from `sensor_sim`
-  to `ptat_monitor` after promotion
-- `adaptive-sensor-testing/DECISIONS.md` should record this dependency
-  change
-
----
-
-## D-007. MANIFEST.toml schema extensions (proposed)
-
-**Status:** Proposed, pending `adaptive-interfaces-manifest-2` schema update
-
-**Context:**
-`adaptive-interfaces-manifest-1` defines repo identity, scope, dependencies,
-and provides. It does not define fields for package identity, CLI presence,
-docs tooling, or repo-specific release validation steps. These are needed so
-an agent can derive `pyproject.toml`, CI workflows, and release procedures
-entirely from `MANIFEST.toml` without per-repo decision-making.
-
-**Proposed extensions:**
-
-```toml
-[repo]
-visibility = "public"
-# Drives CI trigger scope and signals CITATION.cff/licensing matter from day one.
-
-[package]
-python_name = "ptat_monitor"     # drives src/ layout, --cov= target, hatch packages
-cli = true                   # drives [project.scripts] and cli.py scaffold
-cli_entry = "ptat_monitor.cli:main"
-cli_description = "Generate synthetic PTAT sensor datasets from TOML config"
-
-[docs]
-enabled = true               # drives zensical.toml, docs build step in CI
-tool = "zensical"
-deploy = true                # drives deploy-zensical.yml workflow
-
-[ci]
-link_check = true            # drives links.yml
-dependabot = true            # drives dependabot.yml
-actionlint = false           # org-level only, not per-repo
-
-[release]
-validate_step = "uv run ptat-sim"
-# Repo-specific CLI step in CI (E1) and release procedure (Task 2).
-changelog_sections = [
-  "Notes on versioning and releases",
-  "Release Procedure",
-  "Links",
-]
-# Sections appended after version history in every CHANGELOG.
-
-[agent]
-conformance = "https://github.com/adaptive-interfaces/adaptive-conformance-specification"
-# Behavioral directive: agents MUST apply ACS before generating any artifact.
-skill = "SKILL.md"
-# Domain operating guide; authored after interface is stable.
-
-[conventions]
-source = "https://github.com/structural-explainability/se-constitution"
-# ACS scaffold process; what to clone, observe, and conform to.
-```
-
-**Decision:**
-These fields are used in `ptat-sim` MANIFEST.toml now, marked as proposed.
-The `schema` field at the top of MANIFEST.toml remains `adaptive-interfaces-manifest-1`
-until the schema is formally updated in `.github/schemas/`.
-
-**Consequences:**
-
-- `.github/schemas/adaptive-interfaces-manifest-1.md` needs a version bump
-  and these four section definitions added
-- All adaptive-interfaces repos that adopt these fields gain fully
-  derivable scaffolds from MANIFEST.toml alone
-- This is the mechanism by which MANIFEST.toml becomes the single source
-  of truth for repo identity, tooling, and agent behavior
-
----
+- `reference/upstream/ptat-sim/data/` contains copied upstream CSVs and
+  `data_sets.toml`.
+- `reference/upstream.lock` records the consumed upstream artifact hash.
+- `ptat-monitor` does not generate PTAT simulation datasets as its primary role.

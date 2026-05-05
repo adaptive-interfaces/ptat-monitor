@@ -1,8 +1,17 @@
 # ptat-monitor
 
+[![Adaptive Interfaces](https://img.shields.io/badge/adaptive--interfaces-schema-blue?logo=github)](https://github.com/adaptive-interfaces)
+[![Docs Site](https://img.shields.io/badge/docs-site-blue?logo=github)](https://adaptive-interfaces.github.io/ptat-monitor/)
+[![Repo](https://img.shields.io/badge/repo-GitHub-black?logo=github)](https://github.com/adaptive-interfaces/ptat-monitor)
+[![Python 3.15+](https://img.shields.io/badge/python-3.15%2B-blue?logo=python)](https://github.com/adaptive-interfaces/ptat-monitor/blob/main/pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Synthetic PTAT sensor simulation engine and stable readings interface.
+[![CI](https://github.com/adaptive-interfaces/ptat-monitor/actions/workflows/ci-python-zensical.yml/badge.svg?branch=main)](https://github.com/adaptive-interfaces/ptat-monitor/actions/workflows/ci-python-zensical.yml)
+[![Docs](https://github.com/adaptive-interfaces/ptat-monitor/actions/workflows/deploy-zensical.yml/badge.svg?branch=main)](https://github.com/adaptive-interfaces/ptat-monitor/actions/workflows/deploy-zensical.yml)
+[![Links](https://github.com/adaptive-interfaces/ptat-monitor/actions/workflows/links.yml/badge.svg?branch=main)](https://github.com/adaptive-interfaces/ptat-monitor/actions/workflows/links.yml)
+
+Configurable PTAT monitoring service and downstream consumer
+of deterministic `ptat-sim` reference datasets.
 
 Part of the [Adaptive Interfaces](https://github.com/adaptive-interfaces) ecosystem.
 
@@ -21,11 +30,10 @@ The shape of the stream is what matters:
 slow drift, sudden spikes, sensor dropout, or divergence between sensors
 are the signals that indicate problems before they become failures.
 
-This project, `ptat-monitor` provides a deterministic engine that
-generates realistic PTAT reading streams
-for each of those conditions.
-It exists so that test programs and agent-assigned tasks can be built against
-a stable, typed interface contract rather than a live sensor system.
+This project, `ptat-monitor`, consumes deterministic PTAT datasets produced by
+`ptat-sim` and runs configurable monitoring checks over those readings.
+It exists so downstream agent-assigned tasks can be evaluated against a stable
+monitoring boundary rather than a live sensor system.
 
 ## PTAT for Agent Evaluation
 
@@ -40,58 +48,71 @@ PTAT was chosen as the reference domain for agent task assignment because:
 This PTAT profile makes it hard to fake understanding.
 An agent that doesn't read SKILL.md will get it wrong in detectable ways.
 
-## Downstream Clients
+## Upstream Inputs
 
-Downstream clients call generate_batch(scenario, config),
-get back a list of SensorReading objects, and
-feed them into a processor, a test harness, or a monitoring dashboard.
-The interface is the boundary.
-They never touch sim internals.
+`ptat-monitor` consumes reference datasets synced from `ptat-sim`.
+The synced files are treated as upstream inputs, not monitor-owned data.
+
+```text
+ptat-sim/
+  data/*.csv
+  data/data_sets.toml
+  data/ptat-sim-output.lock
+
+ptat-monitor/
+  reference/upstream/ptat-sim/data/
+  reference/upstream/ptat-sim/ptat-sim-output.lock
+  reference/upstream.lock
+```
+
+Implemented via a GH Sync action like
+[sync-upstream.yml](https://github.com/structural-explainability/se-formal-contract/blob/main/.github/workflows/sync-upstream.yml) using:
+
+- [sync_upstream.sh](https://github.com/structural-explainability/se-formal-contract/blob/main/.github/scripts/sync_upstream.sh)
+- [update_lockfile](https://github.com/structural-explainability/se-formal-contract/blob/main/.github/scripts/update_lockfile.py)
 
 ## Scope: Included
 
-A deterministic synthetic data generator for
-PTAT (Proportional To Absolute Temperature) sensor readings.
+A configurable monitoring service for
+PTAT (Proportional To Absolute Temperature) reading datasets.
 
-Five named scenario kinds are defined in `ScenarioKind` (`src/ptat_monitor/models.py`):
+`ptat-monitor` consumes synced `ptat-sim` reference datasets from:
 
-| Scenario                  | Description                                                     |
-| ------------------------- | --------------------------------------------------------------- |
-| `clean`                   | Stable readings with small random noise; the baseline case      |
-| `drift`                   | Monotonic frequency drift beginning at sample 400               |
-| `spike`                   | Single abrupt outlier at sample 600 on sensor S01               |
-| `dropout`                 | `frequency_hz` is `None` at samples 250, 251, 252 on sensor S01 |
-| `multi_sensor_divergence` | Last sensor diverges from peers starting at sample 500          |
-
-The interface is the primary artifact.
-The simulation engine implements it.
-Downstream test programs and agent tasks are assigned
-against the interface, not the implementation.
+````text
+reference/upstream/ptat-sim/data/
 
 ## Scope: Excluded
 
-This repository does not include test programs, analysis tools,
-dashboards, or live sensor integration.
-Those are downstream assignments made against
-the `SensorReading` interface defined here.
+This repository does not generate PTAT simulation datasets.
+Those are produced by `ptat-sim`.
+
+This repository does not include live sensor integration,
+hardware interfaces, dashboards, or MCP server behavior
+unless added by a later design decision
 
 ## Quickstart
 
 ```shell
+# reset uv cache only after suspected cache corruption or strange dependency errors
+# uv cache clean
+
 uv self update
 uv python pin 3.15
 uv sync --extra dev --extra docs --upgrade
 
 uvx pre-commit install
 
-uv run python -m ptat_monitor.data_maker
-uv run ptat-monitor # using CLI
-
 git add -A
 uvx pre-commit run --all-files
 # repeat if changes were made
 git add -A
 uvx pre-commit run --all-files
+
+# validate MANIFEST.toml
+uv run adaptive-manifest validate --strict
+
+# run cli
+uv run ptat-monitor --help
 
 # do chores
 uv run python -m pyright
@@ -102,7 +123,7 @@ uv run python -m zensical build
 git add -A
 git commit -m "update"
 git push -u origin main
-```
+````
 
 ## Agent usage
 
