@@ -1,0 +1,80 @@
+# ============================================================
+# .gitignore (Keep unnecessary files out of the repository)
+# ============================================================
+# REQ.UNIVERSAL: All professional GitHub project repositories MUST include .gitignore.
+# WHY: Prevent committing generated artifacts, local state, secrets, and OS-specific files.
+
+# === Universal (all projects, all languages) ===
+*.log
+logs/
+PRIVATE_NOTES.md
+PRIVATE-NOTES.md
+*.swo
+*.swp
+*.tmp
+*~
+
+# === VS Code (special case) ===
+.vscode/
+!.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/ABOUT.md
+
+# === OS-specific files (macOS / Windows) ===
+.AppleDouble
+.DS_Store
+.LSOverride
+Icon
+._*
+.Spotlight-V100/
+.Trashes
+desktop.ini
+ehthumbs.db
+Thumbs.db
+
+# === Editors / IDEs ===
+*.code-workspace
+.idea/
+
+# === Environment variables and secrets ===
+.env
+.env.*
+*.env
+
+# === Documentation build output ===
+site/
+
+# === Generic caches ===
+.cache/
+
+# === Python ===
+.venv/
+venv/
+# REQ.PYTHON: Do NOT git ignore uv.lock.
+**/src/**/_version.py
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
+.eggs/
+build/
+dist/
+*.egg
+*.egg-info/
+*.whl
+.coverage
+.coverage.*
+.mypy_cache/
+.pytest_cache/
+.pytype/
+.ruff_cache/
+.tox/
+.ipynb_checkpoints/
+htmlcov/
+coverage.xml
+.nox/
+
+# === JS / docs tooling ===
+node_modules/
+out/

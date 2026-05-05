@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: ptat-monitor
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - name: Adaptive Interfaces
+repository-code: "https://github.com/adaptive-interfaces/ptat-monitor"
+url: "https://adaptive-interfaces.github.io/ptat-monitor/"
+license: MIT
+date-released: "2026-05-05"

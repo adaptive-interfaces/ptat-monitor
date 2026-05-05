@@ -1,0 +1,34 @@
+# ============================================================
+# zensical.toml (Zensical configuration file)
+# ============================================================
+# WHY: Centralizes project documentation configuration.
+
+[project]
+site_name = "ptat-monitor"
+site_url = "https://adaptive-interfaces.github.io/ptat-monitor/"
+repo_url = "https://github.com/adaptive-interfaces/ptat-monitor"
+repo_name = "adaptive-interfaces/ptat-monitor"
+site_description = "Configurable PTAT monitoring service for deterministic ptat-sim datasets"
+docs_dir = "docs"
+site_dir = "site"
+edit_uri = "edit/main/docs/"
+
+[project.extra]
+social = [
+    {icon = "fontawesome/brands/github", link = "https://github.com/adaptive-interfaces/ptat-monitor"},
+]
+
+[project.plugins.search]
+lang = "en"
+
+[project.theme]
+features = [
+    "navigation.tracking",
+    "navigation.expand",
+    "navigation.path",
+    "navigation.prune",
+    "navigation.indexes",
+    "toc.follow",
+    "toc.integrate",
+    "navigation.top",
+]

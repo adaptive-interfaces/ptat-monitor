@@ -1,0 +1,73 @@
+# ============================================================
+# .gitattributes (Keep files consistent across operating systems)
+# ============================================================
+# Updated: 2026-05-05
+#
+# REQ.UNIVERSAL: All professional GitHub project repositories MUST include .gitattributes.
+# WHY: Ensure consistent line endings, diff behavior, and file classification
+# across Windows, macOS, and Linux environments.
+
+# === Core defaults (always apply) ===
+* text=auto
+
+# === Programming languages and scripts ===
+*.py text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=lf
+
+# === Markup and documentation ===
+*.md text eol=lf
+*.tex text eol=lf
+*.sty text eol=lf
+*.cls text eol=lf
+*.bib text eol=lf
+
+# === Configuration and structured text ===
+*.json text eol=lf
+*.jsonc text eol=lf
+*.jsonl text eol=lf
+*.ndjson text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# === Notebooks ===
+*.ipynb diff=jupyternotebook
+*.ipynb merge=jupyternotebook
+
+# === Databases and analytical data ===
+*.db binary
+*.duckdb binary
+*.sqlite binary
+*.sqlite3 binary
+*.arrow binary
+*.avro binary
+*.feather binary
+*.orc binary
+*.parquet binary
+
+# === Office, BI, PDFs, and compressed artifacts ===
+*.7z binary
+*.bz2 binary
+*.docx binary
+*.gz binary
+*.pbix binary
+*.pbit binary
+*.pdf binary
+*.pptx binary
+*.rar binary
+*.tar binary
+*.tgz binary
+*.xls binary
+*.xlsm binary
+*.xlsx binary
+*.xz binary
+*.zip binary
+
+# === GitHub metadata and UI ===
+docs/** linguist-documentation
+tests/** linguist-documentation
+
+# === LOG FILES ===
+*.log binary
+project.log binary

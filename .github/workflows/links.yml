@@ -1,0 +1,30 @@
+# ============================================================
+# .github/workflows/links.yml (Link Check)
+# ============================================================
+
+name: Links
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Link check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: A1) Checkout repository code
+        uses: actions/checkout@v6
+
+      - name: B1) Run Lychee link checker
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config .github/lychee.toml .
+          fail: true

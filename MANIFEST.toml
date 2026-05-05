@@ -14,7 +14,7 @@ purpose = "Configurable PTAT monitoring service and downstream consumer of ptat-
 [repo]
 name = "ptat-monitor"
 org = "adaptive-interfaces"
-class = "service"
+class = "simulation"
 kind = "library"
 status = "active"
 since = "2026"
