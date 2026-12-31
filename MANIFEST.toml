@@ -123,6 +123,31 @@ scope = "this-repo-only"
 stop_on_ambiguity = true
 # WHY: Agent stops and reports rather than guessing when scope is unclear.
 
+# === Agent Artifact Policy ===
+
+[agent_artifacts]
+# WHY: Agents must infer artifact roles before editing or generating files.
+# REQ: Scaffolding is not only file generation; it is environment formation.
+role_inference_required = true
+default_existing_file_role = "authored_artifact"
+default_existing_file_action = "preserve_or_propose_patch"
+default_missing_file_action = "copy_adapt_or_generate"
+
+[agent_artifacts.rationale]
+# WHY: Rationale-bearing comments are part of the repository artifact.
+# REQ: Functional equivalence is not artifact equivalence.
+markers = ["WHY:", "REQ:", "ALT:", "NOTE:", "OBS:", "CUSTOM:"]
+comments_are_source = true
+preserve_marked_rationale = true
+strip_marked_rationale_allowed = false
+summarize_marked_rationale_allowed = false
+replace_with_minimal_equivalent_allowed = false
+
+[agent_artifacts.scaffold]
+# WHY: Scaffold output must be reviewable and must not directly overwrite repo state.
+review_folder_only = true
+identity_leakage_check_required = true
+
 # === Conventions ===
 
 [conventions]

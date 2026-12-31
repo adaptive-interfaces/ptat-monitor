@@ -21,7 +21,7 @@ Release tags should use `vX.Y.Z` or `X.Y.Z`.
 Run the local validation sequence before creating a release tag:
 
 ```shell
-uv sync --extra dev --extra docs --upgrade
+uv sync --upgrade
 uvx pre-commit run --all-files
 uv run python -m pyright
 uv run python -m pytest

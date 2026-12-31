@@ -1,11 +1,13 @@
 # ============================================================
-# .markdownlint-cli2.yaml (Markdown lint configuration)
+# .markdownlint-cli2.yaml (Markdown lint configuration + CUSTOM)
 # ============================================================
 # WHY: Keep Markdown checks reproducible locally and in pre-commit.
 
 globs:
   - "**/*.md"
 ignores:
+  # CUSTOM: Preserve experiment files exactly as they were recorded.
+  - "EXPERIMENT/**"
   - "site/**"
   - ".venv/**"
   - "node_modules/**"

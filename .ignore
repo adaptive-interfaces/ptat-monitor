@@ -1,0 +1,7 @@
+# ============================================================
+# .ignore (Keep search tools out of recorded files) (CUSTOM)
+# ============================================================
+# WHY: Experiment files are a record and must stay exactly as they were.
+# OBS: VS Code and ripgrep skip these files in search and replace.
+#      Git still tracks them.
+EXPERIMENT/

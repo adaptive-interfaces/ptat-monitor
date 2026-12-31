@@ -23,7 +23,7 @@ dependencies = [
     "adaptive-manifest-schema",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "build",
     "pre-commit",
