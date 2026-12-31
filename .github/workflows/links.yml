@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: A1) Checkout repository code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: B1) Run Lychee link checker
         uses: lycheeverse/lychee-action@v2
